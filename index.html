@@ -3,2082 +3,995 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>My Little Pet Life</title>
-
 <style>
 :root {
   --pink:#f5b8ca;
-  --pink-light:#ffe8ef;
+  --light:#ffe8ef;
   --purple:#b9a8e8;
   --cream:#fffaf3;
   --ink:#51445d;
   --green:#a8d9b4;
   --gold:#f4d48e;
 }
+*{box-sizing:border-box}
+body{margin:0;background:#e9ddeb;color:var(--ink);font-family:system-ui,sans-serif}
+button{font:inherit;border:0;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+#game{max-width:480px;min-height:100dvh;margin:auto;background:var(--cream);display:flex;flex-direction:column;box-shadow:0 0 30px #55426622}
+header{background:var(--light);padding:14px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f4d0da}
+.logo{font-size:18px;font-weight:950}
+.subtitle{font-size:11px;color:#99899d}
+.wallet{background:white;border-radius:20px;padding:8px 12px;font-weight:900;font-size:13px}
+main{flex:1;padding:13px 13px 95px}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:18px;margin:4px 0 12px}
+h3{font-size:14px;margin:0 0 10px}
+.card{background:white;border:1px solid #f1dfe4;border-radius:18px;padding:13px;margin-bottom:12px;box-shadow:0 3px 9px #76536a0b}
+.muted{font-size:12px;color:#93869a}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
 
-* {box-sizing:border-box}
-
-body {
-  margin:0;
-  background:#e9ddeb;
-  color:var(--ink);
-  font-family:system-ui,sans-serif;
+/* ROOM */
+.pet-scene{
+ height:365px;border:4px solid white;border-radius:24px;
+ background:linear-gradient(#c8e7f7 0%,#e5f4ff 54%,#f5d9c8 54%,#e9c5a8 100%);
+ position:relative;overflow:hidden;display:flex;flex-direction:column;
+ align-items:center;justify-content:flex-end;padding-bottom:24px;
+ box-shadow:0 6px 15px #c7aabb55;
 }
-
-button {
-  font:inherit;
-  border:0;
-  cursor:pointer;
+.pet-scene:before{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:43%;
+ background:repeating-linear-gradient(90deg,#e8bd9c 0 48px,#dfb28f 49px 51px);
+ border-top:7px solid #fff0d8;
 }
-
-#game {
-  max-width:480px;
-  min-height:100dvh;
-  margin:auto;
-  background:var(--cream);
-  display:flex;
-  flex-direction:column;
-  position:relative;
-  box-shadow:0 0 30px #55426622;
+.room-window{position:absolute;top:18px;left:18px;width:90px;height:105px;border:7px solid white;border-radius:15px;background:linear-gradient(#91d4ef,#e3f6ff)}
+.room-window:before{content:"☁";font-size:27px;position:absolute;top:10px;left:15px;color:white}
+.room-window:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;background:white}
+.room-sun{position:absolute;right:20px;top:20px;font-size:36px}
+.room-bed{position:absolute;bottom:65px;left:10px;font-size:43px;z-index:2}
+.room-plant{position:absolute;bottom:72px;right:12px;font-size:43px;z-index:2}
+.room-toy{position:absolute;bottom:60px;right:85px;font-size:26px;z-index:2}
+.pet-display{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-bottom:18px}
+.sprite{
+ width:155px;height:155px;overflow:visible;
+ filter:drop-shadow(0 8px 4px #68505b33);
+ animation:petIdle 2.5s infinite ease-in-out;
 }
-
-header {
-  background:var(--pink-light);
-  padding:14px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:2px solid #f4d0da;
+@keyframes petIdle{
+ 0%,100%{transform:translateY(0) rotate(-2deg)}
+ 50%{transform:translateY(-8px) rotate(2deg)}
 }
-
-.logo {
-  font-size:18px;
-  font-weight:950;
-}
-
-.subtitle {
-  font-size:11px;
-  color:#99899d;
-}
-
-.wallet {
-  background:white;
-  border-radius:20px;
-  padding:8px 12px;
-  font-weight:900;
-  font-size:13px;
-}
-
-main {
-  flex:1;
-  padding:13px;
-  padding-bottom:95px;
-}
-
-.page {display:none}
-.page.active {display:block}
-
-h2 {
-  font-size:18px;
-  margin:4px 0 12px;
-}
-
-h3 {
-  font-size:14px;
-  margin:0 0 10px;
-}
-
-.card {
-  background:white;
-  border:1px solid #f1dfe4;
-  border-radius:18px;
-  padding:13px;
-  margin-bottom:12px;
-  box-shadow:0 3px 9px #76536a0b;
-}
-
-.muted {
-  font-size:12px;
-  color:#93869a;
-}
-
-.row {
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-
-.between {
-  justify-content:space-between;
-}
-
-/* PET ROOM */
-
-.pet-scene {
-  height:365px;
-  border:4px solid white;
-  border-radius:24px;
-  background:
-    linear-gradient(
-      #c8e7f7 0%,
-      #e5f4ff 54%,
-      #f5d9c8 54%,
-      #e9c5a8 100%
-    );
-  position:relative;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:flex-end;
-  padding-bottom:28px;
-  box-shadow:0 6px 15px #c7aabb55;
-}
-
-.pet-scene:before {
-  content:"";
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-  height:43%;
-  background:repeating-linear-gradient(
-    90deg,
-    #e8bd9c 0 48px,
-    #dfb28f 49px 51px
-  );
-  border-top:7px solid #fff0d8;
-}
-
-.room-window {
-  position:absolute;
-  top:18px;
-  left:18px;
-  width:90px;
-  height:105px;
-  border:7px solid white;
-  border-radius:15px;
-  background:linear-gradient(#91d4ef,#e3f6ff);
-}
-
-.room-window:before {
-  content:"☁️";
-  font-size:27px;
-  position:absolute;
-  top:10px;
-  left:15px;
-}
-
-.room-window:after {
-  content:"";
-  position:absolute;
-  left:50%;
-  top:0;
-  bottom:0;
-  width:5px;
-  background:white;
-}
-
-.room-sun {
-  position:absolute;
-  right:20px;
-  top:20px;
-  font-size:36px;
-}
-
-.room-bed {
-  position:absolute;
-  bottom:65px;
-  left:10px;
-  font-size:43px;
-  z-index:2;
-}
-
-.room-plant {
-  position:absolute;
-  bottom:72px;
-  right:12px;
-  font-size:43px;
-  z-index:2;
-}
-
-.room-toy {
-  position:absolute;
-  bottom:60px;
-  right:85px;
-  font-size:26px;
-  z-index:2;
-}
-
-.pet-display {
-  position:relative;
-  z-index:3;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  margin-bottom:18px;
-}
-
-.pet-emoji {
-  font-size:110px;
-  line-height:1.3;
-  filter:drop-shadow(0 8px 4px #68505b44);
-  animation:petIdle 2.5s infinite ease-in-out;
-}
-
-@keyframes petIdle {
-  0%,100% {transform:translateY(0) rotate(-2deg)}
-  50% {transform:translateY(-10px) rotate(2deg)}
-}
-
-.pet-name {
-  background:white;
-  padding:6px 18px;
-  border-radius:20px;
-  font-weight:900;
-  box-shadow:0 3px 5px #a47c8b44;
-}
-
-.pet-speech {
-  background:white;
-  border-radius:15px;
-  padding:9px 14px;
-  margin-top:9px;
-  font-size:12px;
-  font-weight:700;
-  box-shadow:0 3px 6px #0001;
-  text-align:center;
-}
-
-.pet-effect {
-  position:absolute;
-  top:0;
-  right:-22px;
-  font-size:25px;
-  animation:floatUp 1.5s infinite;
-}
-
-@keyframes floatUp {
-  0% {transform:translateY(15px);opacity:0}
-  50% {opacity:1}
-  100% {transform:translateY(-25px);opacity:0}
-}
+.pet-name{background:white;padding:6px 18px;border-radius:20px;font-weight:900;box-shadow:0 3px 5px #a47c8b44}
+.pet-speech{background:white;border-radius:15px;padding:9px 14px;margin-top:9px;font-size:12px;font-weight:700;box-shadow:0 3px 6px #0001;text-align:center}
+.pet-effect{position:absolute;top:0;right:-22px;font-size:25px;animation:floatUp 1.5s infinite}
+@keyframes floatUp{0%{transform:translateY(15px);opacity:0}50%{opacity:1}100%{transform:translateY(-25px);opacity:0}}
 
 /* STATUS */
+.status{margin:10px 0}
+.status-line{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;font-weight:750}
+.bar{height:10px;background:#eee8ed;border-radius:10px;overflow:hidden}
+.fill{height:100%;border-radius:10px;transition:width .3s}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.action{background:var(--light);border-radius:14px;padding:12px 4px;font-size:12px;font-weight:800;color:var(--ink)}
+.action span{display:block;font-size:25px;margin-bottom:4px}
+.primary{background:var(--purple);color:white;border-radius:13px;padding:12px;font-weight:850;width:100%}
+.pink{background:var(--pink);color:#6b3e50}
+.green{background:var(--green);color:#355743}
+.small-btn{background:#eee5f2;color:var(--ink);padding:8px 12px;border-radius:10px;font-size:12px;font-weight:800}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);background:white;display:grid;grid-template-columns:1fr 1fr;padding:9px 12px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #eee0e8;z-index:5}
+.nav-btn{background:transparent;color:#95889b;padding:7px;font-weight:800;font-size:13px}
+.nav-btn span{display:block;font-size:23px}
+.nav-btn.active{color:#bd7795}
 
-.status {margin:10px 0}
-
-.status-line {
-  display:flex;
-  justify-content:space-between;
-  font-size:12px;
-  margin-bottom:5px;
-  font-weight:750;
-}
-
-.bar {
-  height:10px;
-  background:#eee8ed;
-  border-radius:10px;
-  overflow:hidden;
-}
-
-.fill {
-  height:100%;
-  border-radius:10px;
-  transition:width .3s;
-}
-
-.actions {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-}
-
-.action {
-  background:var(--pink-light);
-  border-radius:14px;
-  padding:12px 4px;
-  font-size:12px;
-  font-weight:800;
-  color:var(--ink);
-}
-
-.action span {
-  display:block;
-  font-size:25px;
-  margin-bottom:4px;
-}
-
-.action:active,.primary:active {
-  transform:scale(.97);
-}
-
-.primary {
-  background:var(--purple);
-  color:white;
-  border-radius:13px;
-  padding:12px;
-  font-weight:850;
-  width:100%;
-}
-
-.pink {background:var(--pink);color:#6b3e50}
-.green {background:var(--green);color:#355743}
-.gold {background:var(--gold);color:#66502c}
-
-.small-btn {
-  background:#eee5f2;
-  color:var(--ink);
-  padding:8px 12px;
-  border-radius:10px;
-  font-size:12px;
-  font-weight:800;
-}
-
-.bottom-nav {
-  position:fixed;
-  bottom:0;
-  left:50%;
-  transform:translateX(-50%);
-  width:min(480px,100%);
-  background:white;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
-  border-top:1px solid #eee0e8;
-  z-index:5;
-}
-
-.nav-btn {
-  background:transparent;
-  color:#95889b;
-  padding:7px;
-  font-weight:800;
-  font-size:13px;
-}
-
-.nav-btn span {
-  display:block;
-  font-size:23px;
-}
-
-.nav-btn.active {color:#bd7795}
-
-/* WORK PAGE */
-
-.needs {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
-}
-
-.need {
-  background:#fff6f8;
-  padding:10px;
-  border-radius:13px;
-  font-size:12px;
-}
-
-.need strong {
-  display:block;
-  margin-bottom:5px;
-}
-
-.job {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  background:#fff7fa;
-  border-radius:15px;
-  padding:11px;
-  margin-bottom:9px;
-}
-
-.job-icon {font-size:34px}
-
-.job-info {flex:1}
-
-.job-info strong {font-size:13px}
-
-.job-info small {
-  display:block;
-  font-size:11px;
-  color:#928496;
-  margin-top:3px;
-}
-
-.job button {
-  background:var(--green);
-  border-radius:10px;
-  padding:10px;
-  font-size:12px;
-  font-weight:850;
-}
-
-.shop-item {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:11px 0;
-  border-bottom:1px solid #f2e8ec;
-  font-size:13px;
-}
-
-.shop-item:last-child {border:0}
-
-.shop-item button {
-  background:var(--pink-light);
-  border-radius:10px;
-  padding:8px 12px;
-  font-weight:800;
-  font-size:12px;
-}
-
-.collection {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-}
-
-.collection-item {
-  background:#fff4f7;
-  border-radius:12px;
-  padding:9px;
-  font-size:12px;
-  text-align:center;
-  min-width:70px;
-  color:var(--ink);
-}
-
-.collection-item span {
-  display:block;
-  font-size:28px;
-}
+/* WORK */
+.needs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.need{background:#fff6f8;padding:10px;border-radius:13px;font-size:12px}
+.need strong{display:block;margin-bottom:5px}
+.job{display:flex;align-items:center;gap:10px;background:#fff7fa;border-radius:15px;padding:11px;margin-bottom:9px}
+.job-icon{font-size:34px}
+.job-info{flex:1}
+.job-info strong{font-size:13px}
+.job-info small{display:block;font-size:11px;color:#928496;margin-top:3px}
+.job button{background:var(--green);border-radius:10px;padding:10px;font-size:12px;font-weight:850}
+.shop-item{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f2e8ec;font-size:13px}
+.shop-item:last-child{border:0}
+.shop-item button{background:var(--light);border-radius:10px;padding:8px 12px;font-weight:800;font-size:12px}
+.collection{display:flex;gap:8px;flex-wrap:wrap}
+.collection-item{background:#fff4f7;border-radius:12px;padding:8px;font-size:11px;text-align:center;min-width:76px;color:var(--ink)}
+.collection-item svg{display:block;width:48px;height:48px;margin:auto}
 
 /* MODAL */
-
-.overlay {
-  position:fixed;
-  inset:0;
-  background:#31263cbb;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  z-index:10;
-}
-
-.overlay.show {display:flex}
-
-.modal {
-  width:min(390px,100%);
-  background:var(--cream);
-  padding:23px;
-  border-radius:24px;
-  text-align:center;
-}
-
-.modal h2 {font-size:22px}
-
-.gacha-pet {
-  font-size:100px;
-  margin:15px;
-}
-
-.notice {
-  position:fixed;
-  top:15px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#55445e;
-  color:white;
-  padding:11px 17px;
-  border-radius:30px;
-  font-size:13px;
-  z-index:20;
-  opacity:0;
-  pointer-events:none;
-  transition:.25s;
-  width:max-content;
-  max-width:90%;
-}
-
-.notice.show {opacity:1}
-
-.stage-info {
-  background:#fff4f7;
-  border-radius:12px;
-  padding:10px;
-  font-size:12px;
-  margin-top:10px;
-}
-
-.stage-progress {
-  font-size:11px;
-  color:#928496;
-  margin-top:5px;
-}
-
-@media(max-width:350px) {
-  .pet-scene {height:330px}
-  .pet-emoji {font-size:90px}
-  .action {font-size:11px}
-}
+.overlay{position:fixed;inset:0;background:#31263cbb;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.overlay.show{display:flex}
+.modal{width:min(390px,100%);background:var(--cream);padding:23px;border-radius:24px;text-align:center}
+.modal h2{font-size:22px}
+.gacha-pet{width:150px;height:150px;margin:12px auto}
+.notice{position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#55445e;color:white;padding:11px 17px;border-radius:30px;font-size:13px;z-index:20;opacity:0;pointer-events:none;transition:.25s;width:max-content;max-width:90%}
+.notice.show{opacity:1}
+.stage-info{background:#fff4f7;border-radius:12px;padding:10px;font-size:12px;margin-top:10px}
+.stage-progress{font-size:11px;color:#928496;margin-top:5px}
 </style>
 </head>
 
 <body>
-
 <div id="game">
 
 <header>
-  <div>
-    <div class="logo">🐾 My Little Pet Life</div>
-    <div class="subtitle">A little pet, a little life.</div>
-  </div>
-  <div class="wallet">🪙 <span id="money">100</span></div>
+ <div>
+  <div class="logo">🐾 My Little Pet Life</div>
+  <div class="subtitle">A little pet, a little life.</div>
+ </div>
+ <div class="wallet">🪙 <span id="money">100</span></div>
 </header>
 
 <main>
 
-<!-- HALAMAN PET -->
-
+<!-- PET PAGE -->
 <section id="petPage" class="page active">
 
-  <div class="row between" style="margin-bottom:10px">
-    <h2>Rumah Peliharaan 🏡</h2>
-    <button class="small-btn" onclick="openGacha()">🎁 Gacha</button>
+ <div class="row between" style="margin-bottom:10px">
+  <h2>Rumah Peliharaan 🏡</h2>
+  <button class="small-btn" onclick="openGacha()">🎁 Gacha</button>
+ </div>
+
+ <div class="pet-scene">
+  <div class="room-window"></div>
+  <div class="room-sun" id="roomSun">☀️</div>
+  <div class="room-bed">🛏️</div>
+  <div class="room-plant">🪴</div>
+  <div class="room-toy">🧸</div>
+
+  <div class="pet-display">
+   <div class="pet-effect" id="petEffect">💗</div>
+   <div id="petSprite"></div>
+   <div class="pet-name" id="petName">Telur Misterius</div>
+   <div class="pet-speech" id="petSpeech">Rawat aku sampai menetas! 🥚</div>
   </div>
+ </div>
 
-  <div class="pet-scene">
-
-    <div class="room-window"></div>
-    <div class="room-sun" id="roomSun">☀️</div>
-    <div class="room-bed">🛏️</div>
-    <div class="room-plant">🍀</div>
-    <div class="room-toy">🧸</div>
-
-    <div class="pet-display">
-      <div class="pet-effect" id="petEffect">💗</div>
-      <div class="pet-emoji" id="petEmoji">🥚</div>
-      <div class="pet-name" id="petName">Telur misterius</div>
-      <div class="pet-speech" id="petSpeech">
-        Rawat aku sampai menetas! 🥚
-      </div>
-    </div>
-
+ <div class="card" style="margin-top:12px">
+  <div class="row between">
+   <h3>🌱 Pertumbuhan Pet</h3>
+   <span class="muted" id="stageName">Telur</span>
   </div>
-
-  <div class="card" style="margin-top:12px">
-
-    <div class="row between">
-      <h3>🌱 Pertumbuhan Pet</h3>
-      <span class="muted" id="stageName">Telur</span>
-    </div>
-
-    <div class="stage-info" id="stageDescription">
-      Telur sedang menunggu untuk menetas.
-    </div>
-
-    <div class="stage-progress" id="growthProgress">
-      0% menuju tahap berikutnya
-    </div>
-
-    <div class="bar" style="margin-top:8px">
-      <div class="fill" id="growthBar"
-        style="width:0%;background:#d9a7c5"></div>
-    </div>
-
+  <div class="stage-info" id="stageDescription"></div>
+  <div class="stage-progress" id="growthProgress"></div>
+  <div class="bar" style="margin-top:8px">
+   <div class="fill" id="growthBar" style="background:#d9a7c5"></div>
   </div>
+ </div>
 
-  <div class="card">
-    <h3>💗 Kondisi Peliharaan</h3>
-    <div id="petStats"></div>
+ <div class="card">
+  <h3>💗 Kondisi Peliharaan</h3>
+  <div id="petStats"></div>
+ </div>
+
+ <div class="card">
+  <h3>🧸 Waktunya Merawat!</h3>
+  <div class="actions">
+   <button class="action" onclick="feedPet()"><span>🍖</span>Beri Makan</button>
+   <button class="action" onclick="playPet()"><span>🧶</span>Bermain</button>
+   <button class="action" onclick="cleanPet()"><span>🛁</span>Mandi</button>
   </div>
-
-  <div class="card">
-
-    <h3>🧸 Waktunya Merawat!</h3>
-
-    <div class="actions">
-
-      <button class="action" onclick="feedPet()">
-        <span>🍖</span>Beri Makan
-      </button>
-
-      <button class="action" onclick="playPet()">
-        <span>🧶</span>Bermain
-      </button>
-
-      <button class="action" onclick="cleanPet()">
-        <span>🛁</span>Mandi
-      </button>
-
-    </div>
-
-    <div id="eggCare" style="display:none;margin-top:10px">
-      <button class="primary pink" onclick="warmEgg()">
-        🥰 Hangatkan Telur
-      </button>
-      <div class="muted" style="margin-top:7px">
-        Berikan kehangatan agar telur tetap sehat.
-      </div>
-    </div>
-
-    <div class="muted" style="margin-top:10px">
-      Kebutuhan pet harus dirawat secara rutin.
-    </div>
-
+  <div id="eggCare" style="display:none;margin-top:10px">
+   <button class="primary pink" onclick="warmEgg()">🥰 Hangatkan Telur</button>
+   <div class="muted" style="margin-top:7px">Jaga telur tetap hangat agar kesehatannya terpelihara.</div>
   </div>
+ </div>
 
-  <div class="card">
-
-    <div class="row between">
-      <h3>🐾 Koleksi Hewan</h3>
-      <span class="muted" id="collectionCount">0 hewan</span>
-    </div>
-
-    <div class="collection" id="collection"></div>
-
+ <div class="card">
+  <div class="row between">
+   <h3>🐾 Koleksi Hewan</h3>
+   <span class="muted" id="collectionCount">0 hewan</span>
   </div>
+  <div class="collection" id="collection"></div>
+ </div>
 
 </section>
 
-
-<!-- HALAMAN BEKERJA -->
-
+<!-- WORK PAGE -->
 <section id="workPage" class="page">
 
-  <h2>Kehidupan MC 🏠</h2>
+ <h2>Kehidupan MC 🏠</h2>
 
-  <div class="card">
+ <div class="card">
+  <h3>👤 Kondisi Karakter Utama</h3>
+  <div class="needs">
+   <div class="need">
+    <strong>🍚 Rasa Lapar</strong>
+    <div class="bar"><div id="hungerBar" class="fill" style="background:#efb66c"></div></div>
+    <span id="hungerText">100%</span>
+   </div>
+   <div class="need">
+    <strong>⚡ Energi</strong>
+    <div class="bar"><div id="energyBar" class="fill" style="background:#a9d9b5"></div></div>
+    <span id="energyText">100%</span>
+   </div>
+  </div>
+  <div class="row" style="margin-top:12px">
+   <button class="primary pink" onclick="eatMC()">🍱 Makan</button>
+   <button class="primary green" onclick="sleepMC()">😴 Istirahat</button>
+  </div>
+ </div>
 
-    <h3>👤 Kondisi Karakter Utama</h3>
+ <div class="card">
+  <h3>💼 Cari Uang</h3>
+  <div class="muted" style="margin-bottom:12px">Bekerja membutuhkan energi dan membuat MC lapar.</div>
 
-    <div class="needs">
-
-      <div class="need">
-        <strong>🍚 Rasa Lapar</strong>
-        <div class="bar">
-          <div id="hungerBar" class="fill"
-            style="background:#efb66c"></div>
-        </div>
-        <span id="hungerText">100%</span>
-      </div>
-
-      <div class="need">
-        <strong>⚡ Energi</strong>
-        <div class="bar">
-          <div id="energyBar" class="fill"
-            style="background:#a9d9b5"></div>
-        </div>
-        <span id="energyText">100%</span>
-      </div>
-
-    </div>
-
-    <div class="row" style="margin-top:12px">
-
-      <button class="primary pink" onclick="eatMC()">
-        🍱 Makan
-      </button>
-
-      <button class="primary green" onclick="sleepMC()">
-        😴 Istirahat
-      </button>
-
-    </div>
-
+  <div class="job">
+   <div class="job-icon">☕</div>
+   <div class="job-info">
+    <strong>Barista Kafe</strong>
+    <small>+70 sampai 100 koin</small>
+    <small>Energi -20 • Lapar -10</small>
+   </div>
+   <button onclick="work('barista')">Kerja</button>
   </div>
 
-
-  <div class="card">
-
-    <h3>💼 Cari Uang</h3>
-
-    <div class="muted" style="margin-bottom:12px">
-      Bekerja membutuhkan energi dan membuat MC lapar.
-    </div>
-
-    <div class="job">
-      <div class="job-icon">☕</div>
-      <div class="job-info">
-        <strong>Barista Kafe</strong>
-        <small>+50 sampai 80 koin</small>
-        <small>Energi -20 • Lapar -10</small>
-      </div>
-      <button onclick="work('barista')">Kerja</button>
-    </div>
-
-    <div class="job">
-      <div class="job-icon">📦</div>
-      <div class="job-info">
-        <strong>Pekerja Toko</strong>
-        <small>+100 sampai 140 koin</small>
-        <small>Energi -40 • Lapar -15</small>
-      </div>
-      <button onclick="work('shop')">Kerja</button>
-    </div>
-
-    <div class="job">
-      <div class="job-icon">🧹</div>
-      <div class="job-info">
-        <strong>Petugas Kebersihan</strong>
-        <small>+45 sampai 65 koin</small>
-        <small>Energi -12 • Lapar -7</small>
-      </div>
-      <button onclick="work('cleaner')">Kerja</button>
-    </div>
-
+  <div class="job">
+   <div class="job-icon">📦</div>
+   <div class="job-info">
+    <strong>Pekerja Toko</strong>
+    <small>+100 sampai 140 koin</small>
+    <small>Energi -30 • Lapar -15</small>
+   </div>
+   <button onclick="work('shop')">Kerja</button>
   </div>
 
-
-  <div class="card">
-
-    <h3>🛒 Toko Kebutuhan</h3>
-
-    <div class="shop-item">
-      <div>🍱 Makanan MC <span class="muted">+35 lapar</span></div>
-      <button onclick="buy('meal')">20 🪙</button>
-    </div>
-
-    <div class="shop-item">
-      <div>🍖 Makanan Hewan <span class="muted">+30 lapar</span></div>
-      <button onclick="buy('petfood')">15 🪙</button>
-    </div>
-
-    <div class="shop-item">
-      <div>🧸 Mainan <span class="muted">+20 bahagia</span></div>
-      <button onclick="buy('toy')">25 🪙</button>
-    </div>
-
+  <div class="job">
+   <div class="job-icon">🧹</div>
+   <div class="job-info">
+    <strong>Petugas Kebersihan</strong>
+    <small>+45 sampai 65 koin</small>
+    <small>Energi -12 • Lapar -7</small>
+   </div>
+   <button onclick="work('cleaner')">Kerja</button>
   </div>
+ </div>
 
-
-  <div class="card">
-    <h3>🎒 Inventaris</h3>
-    <div class="muted" id="inventory"></div>
+ <div class="card">
+  <h3>🛒 Toko Kebutuhan</h3>
+  <div class="shop-item">
+   <div>🍱 Makanan MC <span class="muted">+35 lapar</span></div>
+   <button onclick="buy('meal')">20 🪙</button>
   </div>
+  <div class="shop-item">
+   <div>🍖 Makanan Hewan <span class="muted">+30 lapar</span></div>
+   <button onclick="buy('petfood')">15 🪙</button>
+  </div>
+  <div class="shop-item">
+   <div>🧸 Mainan <span class="muted">+20 bahagia</span></div>
+   <button onclick="buy('toy')">25 🪙</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>🎒 Inventaris</h3>
+  <div class="muted" id="inventory"></div>
+ </div>
 
 </section>
-
 </main>
 
-
 <nav class="bottom-nav">
-
-  <button class="nav-btn active" id="petTab"
-    onclick="showPage('pet')">
-    <span>🐾</span>
-    Tamagotchi
-  </button>
-
-  <button class="nav-btn" id="workTab"
-    onclick="showPage('work')">
-    <span>💼</span>
-    Bekerja
-  </button>
-
+ <button class="nav-btn active" id="petTab" onclick="showPage('pet')">
+  <span>🐾</span>Tamagotchi
+ </button>
+ <button class="nav-btn" id="workTab" onclick="showPage('work')">
+  <span>💼</span>Bekerja
+ </button>
 </nav>
-
 </div>
-
-
-<!-- NOTIFIKASI -->
 
 <div class="notice" id="notice"></div>
 
-
-<!-- GACHA -->
-
 <div class="overlay" id="gachaModal">
-
-  <div class="modal">
-
-    <div style="font-size:42px">🎁✨</div>
-
-    <h2 id="gachaTitle">Selamat Datang!</h2>
-
-    <p id="gachaDescription" class="muted">
-      Kamu akan mendapatkan satu telur misterius.
-      Siap menemukan teman pertamamu?
-    </p>
-
-    <div class="gacha-pet" id="gachaResult">❔</div>
-
-    <div id="gachaPetName"
-      style="font-weight:900;font-size:18px"></div>
-
-    <button class="primary" id="gachaButton"
-      onclick="drawPet()">
-      BUKA GACHA GRATIS!
-    </button>
-
-    <button class="small-btn" id="gachaClose"
-      style="display:none;margin-top:10px"
-      onclick="closeGacha()">
-      Mulai Bermain
-    </button>
-
-  </div>
-
+ <div class="modal">
+  <div style="font-size:42px">🎁✨</div>
+  <h2 id="gachaTitle">Selamat Datang!</h2>
+  <p id="gachaDescription" class="muted">Kamu akan mendapatkan telur misterius. Siap menemukan teman pertamamu?</p>
+  <div class="gacha-pet" id="gachaResult">❔</div>
+  <div id="gachaPetName" style="font-weight:900;font-size:18px"></div>
+  <button class="primary" id="gachaButton" onclick="drawPet()">BUKA GACHA GRATIS!</button>
+  <button class="small-btn" id="gachaClose" style="display:none;margin-top:10px" onclick="closeGacha()">Mulai Bermain</button>
+ </div>
 </div>
-
 
 <script>
 
-// ==========================================
-// 1. DATA HEWAN
-// ==========================================
+// =======================================
+// 1. DATA HEWAN DAN SPRITE
+// =======================================
 
 const animals = [
-
-  {
-    id:"cat",
-    name:"Mochi",
-    species:"Kucing",
-    stages:{
-      egg:"🥚",
-      baby:"🐱",
-      child:"🐈",
-      adult:"🐈‍⬛"
-    }
-  },
-
-  {
-    id:"dog",
-    name:"Boba",
-    species:"Anjing",
-    stages:{
-      egg:"🥚",
-      baby:"🐶",
-      child:"🐕",
-      adult:"🐕‍🦺"
-    }
-  },
-
-  {
-    id:"goose",
-    name:"Pip",
-    species:"Angsa",
-    stages:{
-      egg:"🥚",
-      baby:"🐣",
-      child:"🐤",
-      adult:"🦢"
-    }
-  },
-
-  {
-    id:"panda",
-    name:"Bamboo",
-    species:"Panda",
-    stages:{
-      egg:"🥚",
-      baby:"🐼",
-      child:"🐼",
-      adult:"🐼"
-    }
-  }
-
+ {id:"cat",name:"Mochi",species:"Kucing",color:"#f5d9bd"},
+ {id:"dog",name:"Boba",species:"Anjing",color:"#d99b63"},
+ {id:"goose",name:"Pip",species:"Angsa",color:"#fff8e9"},
+ {id:"panda",name:"Bamboo",species:"Panda",color:"#f4f0e9"}
 ];
 
+// =======================================
+// 2. SPRITE KHUSUS BERBASIS SVG
+// =======================================
 
-// ==========================================
-// 2. PENGATURAN PERTUMBUHAN
-// ==========================================
+function spriteSVG(p) {
+ const stage=p.stage;
+ const species=p.id;
 
-// Waktu menggunakan hari nyata.
-// Telur: 2 hari
-// Bayi: 5 hari berikutnya
-// Anak: 10 hari berikutnya
+ if(stage==="egg") {
+  const eggColor={
+   cat:"#f4c7d5",dog:"#e7bb8c",
+   goose:"#fff2ce",panda:"#d8e8e0"
+  }[species] || "#f4c7d5";
 
-const GROWTH = {
-  egg:2 * 86400,
-  baby:5 * 86400,
-  child:10 * 86400
+  const spots={
+   cat:"#d88fae",dog:"#bd8754",
+   goose:"#e5d6a4",panda:"#a9c8b5"
+  }[species] || "#d88fae";
+
+  return `<svg class="sprite" viewBox="0 0 200 200">
+   <ellipse cx="100" cy="178" rx="54" ry="9" fill="#9a7b88" opacity=".2"/>
+   <path d="M100 20 C65 20 43 85 48 126 C52 163 74 177 100 177 C126 177 148 163 152 126 C157 85 135 20 100 20Z" fill="${eggColor}" stroke="#bc9aab" stroke-width="4"/>
+   <ellipse cx="78" cy="79" rx="8" ry="11" fill="${spots}"/>
+   <ellipse cx="122" cy="105" rx="9" ry="12" fill="${spots}"/>
+   <circle cx="90" cy="132" r="6" fill="${spots}"/>
+   <path d="M85 105 Q100 119 115 105" fill="none" stroke="#bc9aab" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="84" cy="96" r="3" fill="#65505b"/>
+   <circle cx="116" cy="96" r="3" fill="#65505b"/>
+   <path d="M93 108 Q100 114 107 108" fill="none" stroke="#65505b" stroke-width="2"/>
+   <path d="M65 48 Q100 28 135 48" fill="none" stroke="white" stroke-width="4" opacity=".6"/>
+  </svg>`;
+ }
+
+ const scale=stage==="baby"?.76:stage==="child"?.91:1.05;
+
+ let ears="",body="",face="",extra="";
+
+ if(species==="cat") {
+  ears=`
+   <path d="M65 82 L56 35 L94 63Z" fill="#f3d5bd" stroke="#9b7668" stroke-width="4"/>
+   <path d="M135 82 L144 35 L106 63Z" fill="#f3d5bd" stroke="#9b7668" stroke-width="4"/>
+   <path d="M67 65 L64 47 L82 65Z" fill="#e89cae"/>
+   <path d="M133 65 L136 47 L118 65Z" fill="#e89cae"/>`;
+  body=`<ellipse cx="100" cy="128" rx="52" ry="48" fill="#f3d5bd" stroke="#9b7668" stroke-width="4"/>`;
+  extra=`<path d="M145 140 Q183 130 168 100 Q161 86 150 102" fill="none" stroke="#f3d5bd" stroke-width="14" stroke-linecap="round"/><path d="M145 140 Q183 130 168 100" fill="none" stroke="#9b7668" stroke-width="3"/>`;
+  face=`<ellipse cx="80" cy="110" rx="5" ry="8" fill="#493d45"/><ellipse cx="120" cy="110" rx="5" ry="8" fill="#493d45"/><path d="M94 125 Q100 132 106 125" fill="none" stroke="#493d45" stroke-width="3" stroke-linecap="round"/><ellipse cx="69" cy="124" rx="9" ry="5" fill="#ef9db0" opacity=".7"/><ellipse cx="131" cy="124" rx="9" ry="5" fill="#ef9db0" opacity=".7"/>`;
+ }
+ else if(species==="dog") {
+  ears=`
+   <path d="M65 76 Q25 45 42 104 Q47 131 72 117Z" fill="#b97c4e" stroke="#805334" stroke-width="4"/>
+   <path d="M135 76 Q175 45 158 104 Q153 131 128 117Z" fill="#b97c4e" stroke="#805334" stroke-width="4"/>`;
+  body=`<ellipse cx="100" cy="128" rx="52" ry="48" fill="#e7b77f" stroke="#9b704a" stroke-width="4"/>`;
+  extra=`<path d="M148 132 Q181 123 169 104" fill="none" stroke="#b97c4e" stroke-width="12" stroke-linecap="round"/>`;
+  face=`<ellipse cx="80" cy="109" rx="5" ry="7" fill="#493d45"/><ellipse cx="120" cy="109" rx="5" ry="7" fill="#493d45"/><ellipse cx="100" cy="128" rx="17" ry="13" fill="#fff0d9"/><ellipse cx="100" cy="122" rx="6" ry="5" fill="#493d45"/><path d="M94 133 Q100 140 106 133" fill="none" stroke="#493d45" stroke-width="2.5"/>`;
+ }
+ else if(species==="goose") {
+  ears="";
+  body=`<ellipse cx="100" cy="132" rx="49" ry="42" fill="#fffaf0" stroke="#b7a996" stroke-width="4"/><path d="M118 112 Q120 65 105 55 Q92 47 92 70 L93 112Z" fill="#fffaf0" stroke="#b7a996" stroke-width="4"/>`;
+  extra=`<path d="M105 166 Q100 178 86 174" fill="none" stroke="#e6a44b" stroke-width="7" stroke-linecap="round"/><path d="M115 166 Q122 178 135 174" fill="none" stroke="#e6a44b" stroke-width="7" stroke-linecap="round"/><path d="M77 130 Q53 105 70 94 Q90 105 94 129Z" fill="#f0eee4" stroke="#b7a996" stroke-width="3"/>`;
+  face=`<circle cx="98" cy="72" r="4" fill="#493d45"/><path d="M102 83 L124 88 L104 96Z" fill="#ed9d55" stroke="#bd7745" stroke-width="2"/>`;
+ }
+ else {
+  ears=`
+   <circle cx="62" cy="71" r="20" fill="#34333a"/>
+   <circle cx="138" cy="71" r="20" fill="#34333a"/>`;
+  body=`<ellipse cx="100" cy="130" rx="52" ry="48" fill="#fffaf0" stroke="#aaa39a" stroke-width="4"/>`;
+  extra=`<ellipse cx="69" cy="161" rx="19" ry="12" fill="#34333a"/><ellipse cx="131" cy="161" rx="19" ry="12" fill="#34333a"/>`;
+  face=`<ellipse cx="79" cy="108" rx="14" ry="18" transform="rotate(25 79 108)" fill="#34333a"/><ellipse cx="121" cy="108" rx="14" ry="18" transform="rotate(-25 121 108)" fill="#34333a"/><ellipse cx="82" cy="108" rx="4" ry="6" fill="white"/><ellipse cx="118" cy="108" rx="4" ry="6" fill="white"/><ellipse cx="100" cy="130" rx="7" ry="5" fill="#493d45"/><path d="M94 137 Q100 143 106 137" fill="none" stroke="#493d45" stroke-width="2.5"/>`;
+ }
+
+ let accessories="";
+
+ if(stage==="baby") {
+  accessories=`<path d="M80 76 Q100 57 120 76" fill="none" stroke="#f09ab9" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="66" r="8" fill="#f09ab9"/>`;
+ }
+ else if(stage==="child") {
+  accessories=`<path d="M72 78 Q100 62 128 78" fill="none" stroke="#9f8ad9" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="68" r="8" fill="#f5cf76"/>`;
+ }
+ else if(stage==="adult") {
+  accessories=`<path d="M70 145 Q100 161 130 145" fill="none" stroke="#df8eae" stroke-width="8" stroke-linecap="round"/><circle cx="100" cy="151" r="6" fill="#f4d48e"/>`;
+ }
+
+ return `<svg class="sprite" viewBox="0 0 200 200" aria-label="${p.species} ${getStageName(stage)}">
+  <ellipse cx="100" cy="183" rx="57" ry="8" fill="#9a7b88" opacity=".2"/>
+  <g transform="translate(100 105) scale(${scale}) translate(-100 -105)">
+   ${extra}
+   ${ears}
+   ${body}
+   ${face}
+   ${accessories}
+  </g>
+ </svg>`;
+}
+
+function getStageName(stage){
+ return ({egg:"Telur",baby:"Bayi",child:"Anak-anak",adult:"Dewasa"})[stage];
+}
+
+// =======================================
+// 3. WAKTU PERTUMBUHAN DALAM JAM
+// =======================================
+
+const GROWTH={
+ egg:2,
+ baby:5,
+ child:10
 };
 
-
-// ==========================================
-// 3. MEMBUAT PET
-// ==========================================
-
-function newPet(animal) {
-
-  return {
-
-    id:animal.id,
-    name:animal.name,
-    species:animal.species,
-    stages:animal.stages,
-
-    stage:"egg",
-
-    age:0,
-
-    hunger:85,
-    happiness:90,
-    cleanliness:90,
-    health:100,
-
-    warm:100
-
-  };
-
+// Umur disimpan dalam jam.
+function newPet(animal){
+ return {
+  id:animal.id,
+  name:animal.name,
+  species:animal.species,
+  stage:"egg",
+  ageHours:0,
+  hunger:85,
+  happiness:90,
+  cleanliness:90,
+  health:100,
+  warm:100
+ };
 }
 
+const SAVE_KEY="myLittlePetLifeSprite_v3";
 
-// ==========================================
-// 4. DATA GAME
-// ==========================================
-
-function newGame() {
-
-  return {
-
-    money:100,
-
-    hunger:100,
-    energy:100,
-
-    inventory:{
-      meal:1,
-      petfood:2,
-      toy:1
-    },
-
-    pets:[],
-
-    activePet:0,
-
-    hasStarted:false,
-
-    lastUpdate:Date.now()
-
-  };
-
+function newGame(){
+ return {
+  money:100,
+  hunger:100,
+  energy:100,
+  inventory:{meal:1,petfood:2,toy:1},
+  pets:[],
+  activePet:0,
+  hasStarted:false,
+  lastUpdate:Date.now()
+ };
 }
 
-
-const SAVE_KEY="myLittlePetLife_v2";
-
-
-function loadGame() {
-
-  try {
-
-    const saved=localStorage.getItem(SAVE_KEY);
-
-    if(saved) {
-
-      const data=JSON.parse(saved);
-
-      return {
-        ...newGame(),
-        ...data,
-        inventory:{
-          ...newGame().inventory,
-          ...(data.inventory || {})
-        }
-      };
-
-    }
-
-  } catch(e) {
-
-    console.log("Save error",e);
-
+function loadGame(){
+ try{
+  const saved=localStorage.getItem(SAVE_KEY);
+  if(saved){
+   const data=JSON.parse(saved);
+   return {
+    ...newGame(),
+    ...data,
+    inventory:{...newGame().inventory,...(data.inventory||{})}
+   };
   }
-
-  return newGame();
-
+ }catch(e){}
+ return newGame();
 }
-
 
 let state=loadGame();
 
-
-// ==========================================
-// 5. SISTEM SAVE
-// ==========================================
-
-function saveGame() {
-
-  state.lastUpdate=Date.now();
-
-  localStorage.setItem(
-    SAVE_KEY,
-    JSON.stringify(state)
-  );
-
+function pet(){
+ return state.pets[state.activePet]||null;
 }
 
-
-function pet() {
-
-  return state.pets[state.activePet] || null;
-
+function saveGame(){
+ localStorage.setItem(SAVE_KEY,JSON.stringify(state));
 }
 
+// =======================================
+// 4. PERTUMBUHAN PET
+// =======================================
 
-// ==========================================
-// 6. NAVIGASI
-// ==========================================
+function updatePetGrowth(p,notify=true){
+ const old=p.stage;
+ const age=p.ageHours;
 
-function showPage(page) {
+ if(age<GROWTH.egg) p.stage="egg";
+ else if(age<GROWTH.egg+GROWTH.baby) p.stage="baby";
+ else if(age<GROWTH.egg+GROWTH.baby+GROWTH.child) p.stage="child";
+ else p.stage="adult";
 
-  document.getElementById("petPage")
-    .classList.toggle("active",page==="pet");
-
-  document.getElementById("workPage")
-    .classList.toggle("active",page==="work");
-
-  document.getElementById("petTab")
-    .classList.toggle("active",page==="pet");
-
-  document.getElementById("workTab")
-    .classList.toggle("active",page==="work");
-
-}
-
-
-// ==========================================
-// 7. NOTIFIKASI
-// ==========================================
-
-function showNotice(message) {
-
-  const el=document.getElementById("notice");
-
-  el.textContent=message;
-
-  el.classList.add("show");
-
-  clearTimeout(window.noticeTimer);
-
-  window.noticeTimer=setTimeout(()=>{
-    el.classList.remove("show");
-  },2500);
-
-}
-
-
-// ==========================================
-// 8. SISTEM PERTUMBUHAN
-// ==========================================
-
-function updatePetGrowth(p) {
-
-  const oldStage=p.stage;
-
-  if(p.age < GROWTH.egg) {
-
-    p.stage="egg";
-
-  }
-
-  else if(p.age < GROWTH.egg + GROWTH.baby) {
-
-    p.stage="baby";
-
-  }
-
-  else if(
-    p.age < GROWTH.egg + GROWTH.baby + GROWTH.child
-  ) {
-
-    p.stage="child";
-
-  }
-
-  else {
-
-    p.stage="adult";
-
-  }
-
-  if(oldStage !== p.stage) {
-
-    if(p.stage==="baby") {
-
-      showNotice("🎉 Telur menetas! "+p.name+" telah lahir!");
-
-    }
-
-    else if(p.stage==="child") {
-
-      showNotice("💗 "+p.name+" tumbuh menjadi anak-anak!");
-
-    }
-
-    else if(p.stage==="adult") {
-
-      showNotice("🌟 "+p.name+" sekarang sudah dewasa!");
-
-    }
-
-  }
-
-}
-
-
-function getPetStageName(stage) {
-
-  const names={
-
-    egg:"Telur",
-
-    baby:"Bayi",
-
-    child:"Anak-anak",
-
-    adult:"Dewasa"
-
+ if(notify && old!==p.stage){
+  const messages={
+   baby:"🥚 Telur menetas! "+p.name+" telah lahir!",
+   child:"💗 "+p.name+" tumbuh menjadi anak-anak!",
+   adult:"🌟 "+p.name+" sekarang sudah dewasa!"
   };
-
-  return names[stage];
-
+  showNotice(messages[p.stage]||"Pet berkembang!");
+ }
 }
 
+function getGrowthProgress(p){
+ let start=0,duration=GROWTH.egg;
 
-function getPetEmoji(p) {
+ if(p.stage==="baby"){
+  start=GROWTH.egg;
+  duration=GROWTH.baby;
+ }else if(p.stage==="child"){
+  start=GROWTH.egg+GROWTH.baby;
+  duration=GROWTH.child;
+ }else if(p.stage==="adult"){
+  return 100;
+ }
 
-  return p.stages[p.stage];
-
+ return Math.max(0,Math.min(100,((p.ageHours-start)/duration)*100));
 }
 
+function getRemainingTime(p){
+ let target=0;
 
-function getGrowthProgress(p) {
+ if(p.stage==="egg") target=GROWTH.egg;
+ else if(p.stage==="baby") target=GROWTH.egg+GROWTH.baby;
+ else if(p.stage==="child") target=17;
+ else return "Pertumbuhan selesai!";
 
-  let start=0;
-  let duration=GROWTH.egg;
+ const remain=Math.max(0,target-p.ageHours);
+ const hours=Math.floor(remain);
+ const minutes=Math.floor((remain-hours)*60);
 
-  if(p.stage==="baby") {
-
-    start=GROWTH.egg;
-    duration=GROWTH.baby;
-
-  }
-
-  else if(p.stage==="child") {
-
-    start=GROWTH.egg+GROWTH.baby;
-    duration=GROWTH.child;
-
-  }
-
-  else if(p.stage==="adult") {
-
-    return 100;
-
-  }
-
-  return Math.min(
-    100,
-    Math.max(0,((p.age-start)/duration)*100)
-  );
-
+ return hours+" jam "+minutes+" menit lagi";
 }
 
+// =======================================
+// 5. NAVIGASI DAN NOTIFIKASI
+// =======================================
 
-function getRemainingTime(p) {
-
-  let total=0;
-
-  if(p.stage==="egg") {
-    total=GROWTH.egg;
-  }
-
-  else if(p.stage==="baby") {
-    total=GROWTH.egg+GROWTH.baby;
-  }
-
-  else if(p.stage==="child") {
-    total=GROWTH.egg+GROWTH.baby+GROWTH.child;
-  }
-
-  else {
-    return "Sudah dewasa!";
-  }
-
-  const remaining=Math.max(0,total-p.age);
-
-  const days=Math.floor(remaining/86400);
-  const hours=Math.floor((remaining%86400)/3600);
-
-  return days+" hari "+hours+" jam lagi";
-
+function showPage(page){
+ document.getElementById("petPage").classList.toggle("active",page==="pet");
+ document.getElementById("workPage").classList.toggle("active",page==="work");
+ document.getElementById("petTab").classList.toggle("active",page==="pet");
+ document.getElementById("workTab").classList.toggle("active",page==="work");
 }
 
-
-// ==========================================
-// 9. EKSPRESI PET
-// ==========================================
-
-function getSpeech(p) {
-
-  if(p.health<30) {
-    return "Aku merasa kurang sehat... 🤒";
-  }
-
-  if(p.stage==="egg") {
-    if(p.warm<30) return "Aku kedinginan... 🥺";
-    return "Aku sedang tumbuh di dalam telur! 🥚";
-  }
-
-  if(p.hunger<30) {
-    return "Aku lapar sekali... 🍖";
-  }
-
-  if(p.cleanliness<30) {
-    return "Aku ingin mandi... 🛁";
-  }
-
-  if(p.happiness<30) {
-    return "Ayo bermain denganku... 🥺";
-  }
-
-  if(p.happiness>75) {
-    return "Aku sayang kamu! 💗";
-  }
-
-  return "Halo! Ayo bermain denganku! ✨";
-
+function showNotice(message){
+ const el=document.getElementById("notice");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(window.noticeTimer);
+ window.noticeTimer=setTimeout(()=>el.classList.remove("show"),2500);
 }
 
+// =======================================
+// 6. EKSPRESI PET
+// =======================================
 
-function getPetMood(p) {
-
-  if(p.health<30) return "🤒";
-  if(p.stage==="egg" && p.warm<30) return "🥶";
-  if(p.hunger<25) return "🥺";
-  if(p.happiness<25) return "😢";
-  if(p.cleanliness<25) return "😵";
-  if(p.happiness>75) return "💗";
-
-  return "✨";
-
+function getMood(p){
+ if(p.health<30)return "🤒";
+ if(p.stage==="egg"&&p.warm<30)return "🥶";
+ if(p.hunger<25)return "🥺";
+ if(p.happiness<25)return "😢";
+ if(p.cleanliness<25)return "😵";
+ if(p.happiness>75)return "💗";
+ return "✨";
 }
 
-
-// ==========================================
-// 10. UPDATE TAMPILAN
-// ==========================================
-
-function updateBar(id,value) {
-
-  const el=document.getElementById(id);
-
-  el.style.width=Math.max(
-    0,
-    Math.min(100,value)
-  )+"%";
-
+function getSpeech(p){
+ if(p.health<30)return "Aku merasa kurang sehat... 🤒";
+ if(p.stage==="egg")return p.warm<30?"Aku kedinginan... 🥺":"Aku sedang tumbuh di dalam telur! 🥚";
+ if(p.hunger<30)return "Aku lapar sekali... 🍖";
+ if(p.cleanliness<30)return "Aku ingin mandi... 🛁";
+ if(p.happiness<30)return "Ayo bermain denganku... 🥺";
+ if(p.happiness>75)return "Aku sayang kamu! 💗";
+ return "Halo! Ayo bermain denganku! ✨";
 }
 
+// =======================================
+// 7. UPDATE UI
+// =======================================
 
-function updateUI() {
-
-  document.getElementById("money").textContent=
-    state.money;
-
-  document.getElementById("hungerText").textContent=
-    Math.round(state.hunger)+"%";
-
-  document.getElementById("energyText").textContent=
-    Math.round(state.energy)+"%";
-
-  updateBar("hungerBar",state.hunger);
-
-  updateBar("energyBar",state.energy);
-
-
-  const p=pet();
-
-
-  if(p) {
-
-    document.getElementById("petEmoji").textContent=
-      getPetEmoji(p);
-
-    document.getElementById("petName").textContent=
-      p.stage==="egg" ? "Telur Misterius" : p.name;
-
-    document.getElementById("stageName").textContent=
-      getPetStageName(p.stage);
-
-    document.getElementById("petSpecies").textContent=
-      p.species;
-
-    document.getElementById("petSpeech").textContent=
-      getSpeech(p);
-
-    document.getElementById("petEffect").textContent=
-      getPetMood(p);
-
-
-    document.getElementById("stageDescription").textContent=
-      p.stage==="egg"
-        ? "Telur sedang menunggu untuk menetas. Jaga kehangatannya!"
-        : p.stage==="baby"
-        ? "Pet kecilmu baru lahir. Berikan perhatian dan makanan."
-        : p.stage==="child"
-        ? "Pet sedang tumbuh menjadi lebih aktif dan mandiri."
-        : "Pet sudah dewasa! Terus rawat agar tetap bahagia.";
-
-
-    document.getElementById("growthProgress").textContent=
-      p.stage==="adult"
-        ? "Pertumbuhan selesai! 🌟"
-        : getRemainingTime(p);
-
-
-    updateBar("growthBar",getGrowthProgress(p));
-
-
-    const egg=p.stage==="egg";
-
-    document.getElementById("eggCare").style.display=
-      egg?"block":"none";
-
-
-    const stats=egg
-      ? [
-          ["🥚 Kehangatan",p.warm,"#e9a9c5"],
-          ["❤️ Kesehatan",p.health,"#9bcf9d"]
-        ]
-      : [
-          ["🍖 Lapar",p.hunger,"#efb66c"],
-          ["💗 Bahagia",p.happiness,"#e99bbd"],
-          ["🛁 Kebersihan",p.cleanliness,"#8ec7dc"],
-          ["❤️ Kesehatan",p.health,"#9bcf9d"]
-        ];
-
-
-    document.getElementById("petStats").innerHTML=
-      stats.map(s=>`
-
-        <div class="status">
-
-          <div class="status-line">
-            <span>${s[0]}</span>
-            <span>${Math.round(s[1])}%</span>
-          </div>
-
-          <div class="bar">
-            <div class="fill"
-              style="width:${s[1]}%;background:${s[2]}">
-            </div>
-          </div>
-
-        </div>
-
-      `).join("");
-
-
-    const actions=document.querySelectorAll(
-      "#petPage .actions .action"
-    );
-
-    actions.forEach(btn=>{
-      btn.disabled=egg;
-      btn.style.opacity=egg?".4":"1";
-    });
-
-  }
-
-
-  document.getElementById("collectionCount").textContent=
-    state.pets.length+" hewan";
-
-
-  document.getElementById("collection").innerHTML=
-    state.pets.map((p,i)=>`
-
-      <button class="collection-item"
-        onclick="selectPet(${i})"
-        style="border:${
-          i===state.activePet
-            ? '2px solid #bd7795'
-            : '2px solid transparent'
-        }">
-
-        <span>${getPetEmoji(p)}</span>
-
-        ${p.stage==="egg"?"Telur":p.name}
-
-      </button>
-
-    `).join("");
-
-
-  document.getElementById("inventory").textContent=
-    "Makanan MC: "+state.inventory.meal+
-    " • Makanan hewan: "+state.inventory.petfood+
-    " • Mainan: "+state.inventory.toy;
-
-
-  const hour=new Date().getHours();
-
-  document.getElementById("roomSun").textContent=
-    hour>=18 || hour<6 ? "🌙" : "☀️";
-
-
-  saveGame();
-
+function updateBar(id,value){
+ document.getElementById(id).style.width=Math.max(0,Math.min(100,value))+"%";
 }
 
-
-// ==========================================
-// 11. SISTEM GACHA
-// ==========================================
-
-function openGacha() {
-
-  document.getElementById("gachaTitle").textContent=
-    "Gacha Hewan";
-
-  document.getElementById("gachaDescription").textContent=
-    "Bayar 200 koin untuk mendapatkan telur hewan baru!";
-
-  document.getElementById("gachaResult").textContent="❔";
-
-  document.getElementById("gachaPetName").textContent="";
-
-  document.getElementById("gachaButton").textContent=
-    "GACHA • 200 🪙";
-
-  document.getElementById("gachaButton").style.display="block";
-
-  document.getElementById("gachaClose").style.display="none";
-
-  document.getElementById("gachaButton").onclick=
-    drawPaidPet;
-
-  document.getElementById("gachaModal")
-    .classList.add("show");
-
-}
-
-
-function drawPet() {
-
-  if(state.hasStarted) return;
-
-  const animal=animals[
-    Math.floor(Math.random()*animals.length)
-  ];
-
-  state.pets.push(newPet(animal));
-
-  state.activePet=0;
-
-  state.hasStarted=true;
-
-
-  document.getElementById("gachaTitle").textContent=
-    "Kamu Mendapatkan Telur!";
-
-  document.getElementById("gachaDescription").textContent=
-    "Sebuah telur misterius telah menjadi teman pertamamu. Rawat sampai menetas!";
-
-  document.getElementById("gachaResult").textContent=
-    "🥚";
-
-  document.getElementById("gachaPetName").textContent=
-    "Telur Misterius";
-
-  document.getElementById("gachaButton").style.display=
-    "none";
-
-  document.getElementById("gachaClose").style.display=
-    "inline-block";
-
-  updateUI();
-
-}
-
-
-function drawPaidPet() {
-
-  if(state.money<200) {
-
-    showNotice("Uangmu belum cukup untuk gacha!");
-
-    return;
-
-  }
-
-  state.money-=200;
-
-  const animal=animals[
-    Math.floor(Math.random()*animals.length)
-  ];
-
-  state.pets.push(newPet(animal));
-
-
-  document.getElementById("gachaTitle").textContent=
-    "Telur Baru Didapatkan!";
-
-  document.getElementById("gachaDescription").textContent=
-    "Rawat telur ini sampai menetas dan temukan hewan baru!";
-
-  document.getElementById("gachaResult").textContent=
-    "🥚";
-
-  document.getElementById("gachaPetName").textContent=
-    "Telur Misterius";
-
-  document.getElementById("gachaButton").style.display=
-    "none";
-
-  document.getElementById("gachaClose").style.display=
-    "inline-block";
-
-  updateUI();
-
-}
-
-
-function closeGacha() {
-
-  document.getElementById("gachaModal")
-    .classList.remove("show");
-
-}
-
-
-function selectPet(index) {
-
-  state.activePet=index;
-
-  updateUI();
-
-  showNotice(
-    state.pets[index].stage==="egg"
-      ? "Kamu memilih telur misterius!"
-      : "Sekarang kamu bersama "+state.pets[index].name+"!"
-  );
-
-}
-
-
-// ==========================================
-// 12. PERAWATAN TELUR
-// ==========================================
-
-function warmEgg() {
-
-  const p=pet();
-
-  if(!p || p.stage!=="egg") return;
-
-  p.warm=Math.min(100,p.warm+20);
-
-  p.happiness=Math.min(100,p.happiness+5);
-
-  showNotice("Telur terasa lebih hangat! 🥰");
-
-  updateUI();
-
-}
-
-
-// ==========================================
-// 13. PERAWATAN HEWAN
-// ==========================================
-
-function feedPet() {
-
-  const p=pet();
-
-  if(!p || p.stage==="egg") return;
-
-  if(state.inventory.petfood<=0) {
-
-    showNotice("Makanan hewan habis! Beli di toko.");
-
-    return;
-
-  }
-
-  state.inventory.petfood--;
-
-  p.hunger=Math.min(100,p.hunger+30);
-
-  p.health=Math.min(100,p.health+3);
-
-  showNotice(p.name+" sudah kenyang! 🍖");
-
-  updateUI();
-
-}
-
-
-function playPet() {
-
-  const p=pet();
-
-  if(!p || p.stage==="egg") return;
-
-  if(p.hunger<15) {
-
-    showNotice("Dia terlalu lapar untuk bermain!");
-
-    return;
-
-  }
-
-  if(p.health<20) {
-
-    showNotice("Dia perlu istirahat dan perawatan.");
-
-    return;
-
-  }
-
-  if(state.inventory.toy<=0) {
-
-    showNotice("Kamu tidak punya mainan! Beli di toko.");
-
-    return;
-
-  }
-
-  state.inventory.toy--;
-
-  p.happiness=Math.min(100,p.happiness+25);
-
-  p.hunger=Math.max(0,p.hunger-7);
-
-  p.cleanliness=Math.max(0,p.cleanliness-4);
-
-  showNotice(p.name+" senang bermain! 💗");
-
-  updateUI();
-
-}
-
-
-function cleanPet() {
-
-  const p=pet();
-
-  if(!p || p.stage==="egg") return;
-
-  p.cleanliness=Math.min(100,p.cleanliness+40);
-
-  p.happiness=Math.min(100,p.happiness+5);
-
-  showNotice(p.name+" sekarang bersih dan wangi! 🛁");
-
-  updateUI();
-
-}
-
-
-// ==========================================
-// 14. KEHIDUPAN MC
-// ==========================================
-
-function eatMC() {
-
-  if(state.inventory.meal<=0) {
-
-    showNotice("Makanan MC habis! Beli di toko.");
-
-    return;
-
-  }
-
-  state.inventory.meal--;
-
-  state.hunger=Math.min(100,state.hunger+35);
-
-  showNotice("Kamu sudah makan! 🍱");
-
-  updateUI();
-
-}
-
-
-function sleepMC() {
-
-  if(state.energy>=100) {
-
-    showNotice("Energi kamu sudah penuh!");
-
-    return;
-
-  }
-
-  state.energy=100;
-
-  state.hunger=Math.max(0,state.hunger-8);
-
-  showNotice("Kamu sudah beristirahat! 😴");
-
-  updateUI();
-
-}
-
-
-// ==========================================
-// 15. PEKERJAAN
-// ==========================================
-
-function work(type) {
-
-  const jobs={
-
-    barista:{
-      energy:20,
-      hunger:10,
-      min:70,
-      max:100,
-      time:30
-    },
-
-    shop:{
-      energy:30,
-      hunger:15,
-      min:100,
-      max:140,
-      time:45
-    },
-
-    cleaner:{
-      energy:12,
-      hunger:7,
-      min:45,
-      max:65,
-      time:20
-    }
-
-  };
-
-
-  const j=jobs[type];
-
-
-  if(state.energy<j.energy) {
-
-    showNotice("Energi tidak cukup. Istirahat dulu!");
-
-    return;
-
-  }
-
-
-  if(state.hunger<10) {
-
-    showNotice("Kamu terlalu lapar. Makan dulu!");
-
-    return;
-
-  }
-
-
-  const earned=Math.floor(
-    Math.random()*(j.max-j.min+1)
-  )+j.min;
-
-
-  state.money+=earned;
-
-  state.energy=Math.max(
-    0,state.energy-j.energy
-  );
-
-  state.hunger=Math.max(
-    0,state.hunger-j.hunger
-  );
-
-
-  advanceTime(j.time);
-
-
-  showNotice(
-    "Kerja selesai! Kamu mendapat "+earned+" koin 🪙"
-  );
-
-  updateUI();
-
-}
-
-
-// ==========================================
-// 16. TOKO
-// ==========================================
-
-function buy(item) {
-
-  const products={
-
-    meal:{
-      price:20,
-      label:"Makanan MC"
-    },
-
-    petfood:{
-      price:15,
-      label:"Makanan hewan"
-    },
-
-    toy:{
-      price:25,
-      label:"Mainan"
-    }
-
-  };
-
-
-  const product=products[item];
-
-
-  if(state.money<product.price) {
-
-    showNotice("Uangmu tidak cukup!");
-
-    return;
-
-  }
-
-
-  state.money-=product.price;
-
-  state.inventory[item]++;
-
-  showNotice(product.label+" berhasil dibeli!");
-
-  updateUI();
-
-}
-
-
-// ==========================================
-// 17. WAKTU KERJA
-// ==========================================
-
-function advanceTime(minutes) {
-
-  const factor=minutes/30;
-
-  state.hunger=Math.max(
-    0,state.hunger-2*factor
-  );
-
-  const p=pet();
-
-  if(p) {
-
-    p.hunger=Math.max(
-      0,p.hunger-2*factor
-    );
-
-    p.happiness=Math.max(
-      0,p.happiness-1*factor
-    );
-
-    p.cleanliness=Math.max(
-      0,p.cleanliness-1*factor
-    );
-
-  }
-
-}
-
-
-// ==========================================
-// 18. WAKTU BERJALAN OTOMATIS
-// ==========================================
-
-function applyElapsed(elapsed) {
-
-  const units=elapsed/60;
-
-
-  if(units<=0) return;
-
-
-  // Kebutuhan MC
-
-  state.hunger=Math.max(
-    0,state.hunger-0.35*units
-  );
-
-  state.energy=Math.max(
-    0,state.energy-0.12*units
-  );
-
-
-  // Kebutuhan semua pet
-
-  state.pets.forEach(p=>{
-
-    p.hunger=Math.max(
-      0,p.hunger-0.45*units
-    );
-
-    p.happiness=Math.max(
-      0,p.happiness-0.15*units
-    );
-
-    p.cleanliness=Math.max(
-      0,p.cleanliness-0.18*units
-    );
-
-
-    if(p.stage==="egg") {
-
-      p.warm=Math.max(
-        0,p.warm-0.1*units
-      );
-
-      if(p.warm<20) {
-
-        p.health=Math.max(
-          0,p.health-0.05*units
-        );
-
-      }
-
-    }
-
-
-    if(p.hunger<20 || p.cleanliness<15) {
-
-      p.health=Math.max(
-        0,p.health-0.12*units
-      );
-
-    }
-
-    else if(p.hunger>70 && p.cleanliness>60) {
-
-      p.health=Math.min(
-        100,p.health+0.04*units
-      );
-
-    }
-
-
-    // Pertumbuhan berdasarkan waktu nyata
-
-    const oldStage=p.stage;
-
-    p.age+=elapsed;
-
-    updatePetGrowth(p);
-
-    // Notifikasi hanya untuk pet aktif
-
-    if(oldStage!==p.stage &&
-       state.pets[state.activePet]===p) {
-
-      // updatePetGrowth sudah menangani notifikasi
-
-    }
-
+function updateUI(){
+ document.getElementById("money").textContent=state.money;
+ document.getElementById("hungerText").textContent=Math.round(state.hunger)+"%";
+ document.getElementById("energyText").textContent=Math.round(state.energy)+"%";
+
+ updateBar("hungerBar",state.hunger);
+ updateBar("energyBar",state.energy);
+
+ const p=pet();
+
+ if(p){
+  document.getElementById("petSprite").innerHTML=spriteSVG(p);
+  document.getElementById("petName").textContent=p.stage==="egg"?"Telur Misterius":p.name;
+  document.getElementById("petSpeech").textContent=getSpeech(p);
+  document.getElementById("petEffect").textContent=getMood(p);
+  document.getElementById("stageName").textContent=getStageName(p.stage);
+
+  document.getElementById("stageDescription").textContent=
+   p.stage==="egg"?"Telur misterius sedang menunggu untuk menetas. Jaga kehangatannya!":
+   p.stage==="baby"?"Pet kecilmu baru lahir. Berikan makanan dan perhatian!":
+   p.stage==="child"?"Pet sedang tumbuh menjadi lebih aktif dan mandiri.":
+   "Pet sudah dewasa! Terus rawat agar tetap bahagia.";
+
+  document.getElementById("growthProgress").textContent=
+   p.stage==="adult"?"Pertumbuhan selesai! 🌟":getRemainingTime(p);
+
+  updateBar("growthBar",getGrowthProgress(p));
+
+  document.getElementById("eggCare").style.display=p.stage==="egg"?"block":"none";
+
+  const egg=p.stage==="egg";
+  document.querySelectorAll("#petPage .actions button").forEach(b=>{
+   b.disabled=egg;
   });
 
+  const stats=egg?[
+   ["🥚 Kehangatan",p.warm,"#e9a9c5"],
+   ["❤️ Kesehatan",p.health,"#9bcf9d"]
+  ]:[
+   ["🍖 Lapar",p.hunger,"#efb66c"],
+   ["💗 Bahagia",p.happiness,"#e99bbd"],
+   ["🛁 Kebersihan",p.cleanliness,"#8ec7dc"],
+   ["❤️ Kesehatan",p.health,"#9bcf9d"]
+  ];
+
+  document.getElementById("petStats").innerHTML=stats.map(s=>`
+   <div class="status">
+    <div class="status-line"><span>${s[0]}</span><span>${Math.round(s[1])}%</span></div>
+    <div class="bar"><div class="fill" style="width:${s[1]}%;background:${s[2]}"></div></div>
+   </div>
+  `).join("");
+ }
+
+ document.getElementById("collectionCount").textContent=state.pets.length+" hewan";
+
+ document.getElementById("collection").innerHTML=state.pets.map((p,i)=>`
+  <button class="collection-item" onclick="selectPet(${i})"
+   style="border:${i===state.activePet?"2px solid #bd7795":"2px solid transparent"}">
+   ${spriteSVG(p)}
+   ${p.stage==="egg"?"Telur":p.name}
+  </button>
+ `).join("");
+
+ document.getElementById("inventory").textContent=
+  "Makanan MC: "+state.inventory.meal+
+  " • Makanan hewan: "+state.inventory.petfood+
+  " • Mainan: "+state.inventory.toy;
+
+ const hour=new Date().getHours();
+ document.getElementById("roomSun").textContent=hour>=18||hour<6?"🌙":"☀️";
+
+ saveGame();
 }
 
+// =======================================
+// 8. GACHA
+// =======================================
 
-// ==========================================
-// 19. SISTEM OFFLINE
-// ==========================================
+function openGacha(){
+ document.getElementById("gachaTitle").textContent="Gacha Hewan";
+ document.getElementById("gachaDescription").textContent="Bayar 200 koin untuk mendapatkan telur hewan baru!";
+ document.getElementById("gachaResult").innerHTML="❔";
+ document.getElementById("gachaPetName").textContent="";
+ document.getElementById("gachaButton").textContent="GACHA • 200 🪙";
+ document.getElementById("gachaButton").style.display="block";
+ document.getElementById("gachaClose").style.display="none";
+ document.getElementById("gachaButton").onclick=drawPaidPet;
+ document.getElementById("gachaModal").classList.add("show");
+}
 
-function updateOffline() {
+function drawPet(){
+ if(state.hasStarted)return;
 
-  const now=Date.now();
+ const animal=animals[Math.floor(Math.random()*animals.length)];
+ state.pets.push(newPet(animal));
+ state.activePet=0;
+ state.hasStarted=true;
 
-  const previous=state.lastUpdate || now;
+ document.getElementById("gachaTitle").textContent="Telur Misterius Didapatkan!";
+ document.getElementById("gachaDescription").textContent="Rawat telur pertamamu sampai menetas. Hewan apa yang ada di dalamnya?";
+ document.getElementById("gachaResult").innerHTML=spriteSVG({...newPet(animal),stage:"egg"});
+ document.getElementById("gachaPetName").textContent="Telur Misterius";
+ document.getElementById("gachaButton").style.display="none";
+ document.getElementById("gachaClose").style.display="inline-block";
 
-  // Maksimum 7 hari waktu offline dihitung
+ updateUI();
+}
 
-  const elapsed=Math.min(
-    Math.max(0,now-previous),
-    7*86400*1000
-  );
+function drawPaidPet(){
+ if(state.money<200){
+  showNotice("Uangmu belum cukup untuk gacha!");
+  return;
+ }
 
-  if(elapsed>0) {
+ state.money-=200;
 
-    applyElapsed(elapsed/1000);
+ const animal=animals[Math.floor(Math.random()*animals.length)];
+ state.pets.push(newPet(animal));
 
+ document.getElementById("gachaTitle").textContent="Telur Baru Didapatkan!";
+ document.getElementById("gachaDescription").textContent="Rawat telur ini sampai menetas dan temukan teman baru!";
+ document.getElementById("gachaResult").innerHTML=spriteSVG({...newPet(animal),stage:"egg"});
+ document.getElementById("gachaPetName").textContent="Telur Misterius";
+ document.getElementById("gachaButton").style.display="none";
+ document.getElementById("gachaClose").style.display="inline-block";
+
+ updateUI();
+}
+
+function closeGacha(){
+ document.getElementById("gachaModal").classList.remove("show");
+}
+
+function selectPet(index){
+ state.activePet=index;
+ updateUI();
+ showNotice("Kamu memilih "+(pet().stage==="egg"?"telur misterius":pet().name)+"!");
+}
+
+// =======================================
+// 9. PERAWATAN PET
+// =======================================
+
+function warmEgg(){
+ const p=pet();
+ if(!p||p.stage!=="egg")return;
+
+ p.warm=Math.min(100,p.warm+20);
+ p.health=Math.min(100,p.health+2);
+
+ showNotice("Telur terasa lebih hangat! 🥰");
+ updateUI();
+}
+
+function feedPet(){
+ const p=pet();
+ if(!p||p.stage==="egg")return;
+
+ if(state.inventory.petfood<=0){
+  showNotice("Makanan hewan habis! Beli di toko.");
+  return;
+ }
+
+ state.inventory.petfood--;
+ p.hunger=Math.min(100,p.hunger+30);
+ p.health=Math.min(100,p.health+3);
+
+ showNotice(p.name+" sudah kenyang! 🍖");
+ updateUI();
+}
+
+function playPet(){
+ const p=pet();
+ if(!p||p.stage==="egg")return;
+
+ if(p.hunger<15){
+  showNotice("Dia terlalu lapar untuk bermain!");
+  return;
+ }
+
+ if(p.health<20){
+  showNotice("Dia perlu istirahat dan perawatan.");
+  return;
+ }
+
+ if(state.inventory.toy<=0){
+  showNotice("Kamu tidak punya mainan! Beli di toko.");
+  return;
+ }
+
+ state.inventory.toy--;
+ p.happiness=Math.min(100,p.happiness+25);
+ p.hunger=Math.max(0,p.hunger-7);
+ p.cleanliness=Math.max(0,p.cleanliness-4);
+
+ showNotice(p.name+" senang bermain! 💗");
+ updateUI();
+}
+
+function cleanPet(){
+ const p=pet();
+ if(!p||p.stage==="egg")return;
+
+ p.cleanliness=Math.min(100,p.cleanliness+40);
+ p.happiness=Math.min(100,p.happiness+5);
+
+ showNotice(p.name+" sekarang bersih dan wangi! 🛁");
+ updateUI();
+}
+
+// =======================================
+// 10. KEBUTUHAN MC
+// =======================================
+
+function eatMC(){
+ if(state.inventory.meal<=0){
+  showNotice("Makanan MC habis! Beli di toko.");
+  return;
+ }
+
+ state.inventory.meal--;
+ state.hunger=Math.min(100,state.hunger+35);
+
+ showNotice("Kamu sudah makan! 🍱");
+ updateUI();
+}
+
+function sleepMC(){
+ if(state.energy>=100){
+  showNotice("Energi kamu sudah penuh!");
+  return;
+ }
+
+ state.energy=100;
+ state.hunger=Math.max(0,state.hunger-8);
+
+ showNotice("Kamu sudah beristirahat! 😴");
+ updateUI();
+}
+
+// =======================================
+// 11. PEKERJAAN
+// =======================================
+
+function work(type){
+ const jobs={
+  barista:{energy:20,hunger:10,min:70,max:100,time:0.5},
+  shop:{energy:30,hunger:15,min:100,max:140,time:0.75},
+  cleaner:{energy:12,hunger:7,min:45,max:65,time:1/3}
+ };
+
+ const j=jobs[type];
+
+ if(state.energy<j.energy){
+  showNotice("Energi tidak cukup. Istirahat dulu!");
+  return;
+ }
+
+ if(state.hunger<10){
+  showNotice("Kamu terlalu lapar. Makan dulu!");
+  return;
+ }
+
+ const earned=Math.floor(Math.random()*(j.max-j.min+1))+j.min;
+
+ state.money+=earned;
+ state.energy=Math.max(0,state.energy-j.energy);
+ state.hunger=Math.max(0,state.hunger-j.hunger);
+
+ advanceTime(j.time);
+
+ showNotice("Kerja selesai! Kamu mendapat "+earned+" koin 🪙");
+ updateUI();
+}
+
+// =======================================
+// 12. TOKO
+// =======================================
+
+function buy(item){
+ const products={
+  meal:{price:20,label:"Makanan MC"},
+  petfood:{price:15,label:"Makanan hewan"},
+  toy:{price:25,label:"Mainan"}
+ };
+
+ const product=products[item];
+
+ if(state.money<product.price){
+  showNotice("Uangmu tidak cukup!");
+  return;
+ }
+
+ state.money-=product.price;
+ state.inventory[item]++;
+
+ showNotice(product.label+" berhasil dibeli!");
+ updateUI();
+}
+
+// =======================================
+// 13. WAKTU KERJA
+// =======================================
+
+function advanceTime(hours){
+ const seconds=hours*3600;
+ applyElapsed(seconds);
+}
+
+// =======================================
+// 14. WAKTU BERJALAN
+// =======================================
+
+function applyElapsed(seconds){
+ if(seconds<=0)return;
+
+ const minutes=seconds/60;
+ const hours=seconds/3600;
+
+ state.hunger=Math.max(0,state.hunger-0.35*minutes);
+ state.energy=Math.max(0,state.energy-0.12*minutes);
+
+ state.pets.forEach((p)=>{
+  const oldStage=p.stage;
+
+  p.hunger=Math.max(0,p.hunger-0.45*minutes);
+  p.happiness=Math.max(0,p.happiness-0.15*minutes);
+  p.cleanliness=Math.max(0,p.cleanliness-0.18*minutes);
+
+  if(p.stage==="egg"){
+   p.warm=Math.max(0,p.warm-0.1*minutes);
+
+   if(p.warm<20){
+    p.health=Math.max(0,p.health-0.05*minutes);
+   }
   }
 
-  state.lastUpdate=now;
+  if(p.hunger<20||p.cleanliness<15){
+   p.health=Math.max(0,p.health-0.12*minutes);
+  }else if(p.hunger>70&&p.cleanliness>60){
+   p.health=Math.min(100,p.health+0.04*minutes);
+  }
 
-  saveGame();
+  // Pertumbuhan menggunakan jam
+  p.ageHours+=hours;
 
+  updatePetGrowth(p,oldStage!==p.stage);
+ });
 }
 
+// =======================================
+// 15. OFFLINE PROGRESS
+// =======================================
 
-// ==========================================
-// 20. INISIALISASI GAME
-// ==========================================
+function updateOffline(){
+ const now=Date.now();
+ const previous=state.lastUpdate||now;
+
+ // Maksimal 7 hari offline dihitung
+ const elapsed=Math.min(
+  Math.max(0,now-previous)/1000,
+  7*24*3600
+ );
+
+ if(elapsed>0){
+  applyElapsed(elapsed);
+ }
+
+ state.lastUpdate=now;
+ saveGame();
+}
+
+// =======================================
+// 16. MULAI GAME
+// =======================================
 
 updateOffline();
 
-
-// Gacha pertama gratis
-
-if(!state.hasStarted || state.pets.length===0) {
-
-  document.getElementById("gachaModal")
-    .classList.add("show");
-
+if(!state.hasStarted||state.pets.length===0){
+ document.getElementById("gachaModal").classList.add("show");
 }
-
-
-// Tampilkan game
 
 updateUI();
 
-
 // Update setiap 10 detik
-
 setInterval(()=>{
+ const now=Date.now();
+ const elapsed=Math.max(0,(now-state.lastUpdate)/1000);
 
-  const now=Date.now();
+ state.lastUpdate=now;
 
-  const elapsed=Math.max(
-    0,(now-state.lastUpdate)/1000
-  );
-
-  state.lastUpdate=now;
-
-  applyElapsed(elapsed);
-
-  updateUI();
-
+ applyElapsed(elapsed);
+ updateUI();
 },10000);
 
-
-// Simpan saat halaman ditinggalkan
-
+// Simpan ketika keluar
 document.addEventListener("visibilitychange",()=>{
-
-  if(document.hidden) {
-
-    saveGame();
-
-  }
-
+ if(document.hidden){
+  const now=Date.now();
+  const elapsed=Math.max(0,(now-state.lastUpdate)/1000);
+  state.lastUpdate=now;
+  applyElapsed(elapsed);
+  saveGame();
+ }
 });
 
 window.addEventListener("beforeunload",()=>{
-
-  saveGame();
-
+ saveGame();
 });
 
 </script>
-
 </body>
 </html>
